@@ -1,0 +1,18 @@
+.tarjeta-producto {
+    border-width: 2;
+    border-color: #2e7d32;
+    border-radius: 10;
+    background-color: #e8f5e9;
+}
+
+.titulo-producto {
+    font-size: 18;
+    font-weight: bold;
+    color: #1b5e20;
+}
+
+.precio-producto {
+    font-size: 15;
+    font-weight: bold;
+    color: #388e3c;
+}
