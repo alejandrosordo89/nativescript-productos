@@ -2,8 +2,19 @@
     <NavigationButton text="Atrás" android.systemIcon="ic_menu_back" (tap)="volver()"></NavigationButton>
 </ActionBar>
 
-<StackLayout class="p-20">
-    <Label text="Detalle del Producto Seleccionado" class="h2 m-b-10"></Label>
-    <Label text="Aquí aparecerá la descripción completa." textWrap="true" class="m-b-20"></Label>
+<StackLayout class="p-20" *ngIf="producto">
+    <FlexboxLayout justifyContent="space-between" alignItems="center" class="m-b-10">
+        <Label [text]="producto.nombre" class="h2"></Label>
+        <Label [text]="producto.categoria" class="footnote" color="#1565C0" fontWeight="bold"></Label>
+    </FlexboxLayout>
+
+    <Label [text]="'$' + producto.precio + ' MXN'" class="h3 m-b-15" color="#2E7D32"></Label>
+    <Label [text]="producto.descripcion" textWrap="true" class="m-b-20"></Label>
+
+    <Label
+            [text]="producto.favorito ? 'Estado: Marcado como Favorito ⭐' : 'Estado: Estándar'"
+            class="footnote m-b-20">
+    </Label>
+
     <Button text="Regresar a la lista" (tap)="volver()"></Button>
 </StackLayout>

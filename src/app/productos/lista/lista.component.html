@@ -1,16 +1,64 @@
-<ActionBar class="action-bar" title="Productos">
-    <NavigationButton (tap)="onDrawerButtonTap()" class="fas" icon="font://&#xf0c9;"></NavigationButton>
+<ActionBar title="Productos">
+    <NavigationButton visibility="collapsed"></NavigationButton>
+    <ActionItem icon="font://&#xf0c9;" ios.position="left" (tap)="onDrawerButtonTap()" class="fas"></ActionItem>
 </ActionBar>
 
-<ScrollView>
-    <StackLayout class="p-20">
-        <Image class="m-b-10" height="48" horizontalAlignment="center" src="res://icono_producto" width="48"></Image>
-        <Label text="Catálogo de Productos" class="h2 m-b-15"></Label>
-        <Label *ngIf="mensajePlataforma" [text]="mensajePlataforma" class="footnote text-center m-b-15"></Label>
-        <StackLayout *ngFor="let item of productos" [nsRouterLink]="['/productos/detalle']" class="tarjeta-producto p-15 m-b-10">
-            <Label [text]="item.nombre" class="titulo-producto"></Label>
-            <Label [text]="'$' + item.precio + ' MXN'" class="precio-producto"></Label>
-            <Label [text]="item.descripcion" class="footnote" textWrap="true"></Label>
-        </StackLayout>
+<GridLayout rows="auto, *" class="p-15">
+    <StackLayout row="0" class="m-b-10">
+        <FlexboxLayout alignItems="center" justifyContent="space-between" class="m-b-5">
+            <Label text="Catálogo de Productos" class="h2 font-weight-bold"></Label>
+            <Image src="res://icon" width="32" height="32"></Image>
+        </FlexboxLayout>
+
+        <Label *ngIf="mensajePlataforma" [text]="mensajePlataforma" class="footnote m-b-10"></Label>
+
+        <TextField
+                hint="Buscar por nombre o categoría (mín. 3 letras)..."
+                [(ngModel)]="textoBusqueda"
+                (ngModelChange)="filtrarProductos()"
+                [nsMinLongitud]="3"
+                #busquedaCtrl="ngModel"
+                class="input input-border p-10">
+        </TextField>
+
+        <Label
+                *ngIf="busquedaCtrl.invalid && busquedaCtrl.errors?.['minLongitud']"
+                text="Escribe al menos 3 caracteres para validar el filtro."
+                class="text-danger footnote m-t-5">
+        </Label>
+
+        <Label
+                text="Tip: Desliza hacia abajo para agregar | Mantén presionado un ítem para animar"
+                class="footnote text-muted m-t-5"
+                textWrap="true">
+        </Label>
     </StackLayout>
-</ScrollView>
+
+    <PullToRefresh row="1" (refresh)="onPullToRefresh($event)">
+        <ListView [items]="productosFiltrados" class="list-group">
+            <ng-template let-item="item">
+                <FlexboxLayout
+                        flexDirection="column"
+                        class="tarjeta-producto p-15 m-b-10"
+                        [class.tarjeta-favorita]="item.favorito"
+                        (longPress)="onLongPress($event, item)">
+
+                    <StackLayout (tap)="verDetalle(item)">
+                        <FlexboxLayout justifyContent="space-between" alignItems="center" class="m-b-5">
+                            <Label [text]="item.favorito ? '⭐ ' + item.nombre : item.nombre" class="h3 font-weight-bold"></Label>
+                            <Label [text]="'$' + item.precio + ' MXN'" class="precio-texto font-weight-bold"></Label>
+                        </FlexboxLayout>
+
+                        <Label [text]="item.descripcion" textWrap="true" class="body m-b-10"></Label>
+                    </StackLayout>
+
+                    <FlexboxLayout justifyContent="space-between" alignItems="center">
+                        <Label [text]="'Categoría: ' + item.categoria" class="badge-categoria"></Label>
+                        <Button text="Cambiar categoría" (tap)="cambiarCategoria(item)" class="btn btn-outline btn-sm"></Button>
+                    </FlexboxLayout>
+
+                </FlexboxLayout>
+            </ng-template>
+        </ListView>
+    </PullToRefresh>
+</GridLayout>
