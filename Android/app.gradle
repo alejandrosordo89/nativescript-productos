@@ -1,5 +1,6 @@
 // You can add your native dependencies here
 dependencies {
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 //  implementation 'androidx.multidex:multidex:2.0.1'
 }
 
@@ -15,7 +16,7 @@ android {
     // Version Information
     versionCode 1
     versionName "1.0.0"
-    
+
     generatedDensities = []
   }
 
