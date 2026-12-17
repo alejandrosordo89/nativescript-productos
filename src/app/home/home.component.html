@@ -7,7 +7,22 @@
   </GridLayout>
 </ActionBar>
 
-<GridLayout class="page__content">
-  <Label class="page__content-icon fas" text="&#xf015;"></Label>
-  <Label class="page__content-placeholder" text="<!-- Page content goes here -->"></Label>
-</GridLayout>
+<StackLayout class="p-15">
+    <Label text="Leer ahora" class="h2 font-weight-bold m-b-10"></Label>
+
+    <ng-container *ngIf="leerAhora$ | async as lista">
+        <Label *ngIf="lista.length === 0" text="No hay productos en tu lista de Leer ahora." class="body text-muted"></Label>
+
+        <ListView [items]="lista" height="100%" *ngIf="lista.length > 0">
+            <ng-template let-item="item">
+                <FlexboxLayout justifyContent="space-between" alignItems="center" class="p-10">
+                    <StackLayout>
+                        <Label [text]="item.nombre" class="font-weight-bold"></Label>
+                        <Label [text]="item.categoria" class="footnote"></Label>
+                    </StackLayout>
+                    <Button text="Quitar" (tap)="quitar(item.id)" class="btn btn-outline btn-sm"></Button>
+                </FlexboxLayout>
+            </ng-template>
+        </ListView>
+    </ng-container>
+</StackLayout>

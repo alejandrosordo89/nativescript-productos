@@ -1,6 +1,10 @@
 import { Component, OnInit } from '@angular/core'
 import { RadSideDrawer } from 'nativescript-ui-sidedrawer'
 import { Application } from '@nativescript/core'
+import { Observable } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { AppState, quitarLeerAhora } from '../store/leer-ahora.store';
+import { Producto } from '../productos/services/productos.service'; // ajusta la ruta si tu interfaz está en otro archivo
 
 @Component({
   standalone: false,
@@ -8,8 +12,10 @@ import { Application } from '@nativescript/core'
   templateUrl: './home.component.html',
 })
 export class HomeComponent implements OnInit {
-  constructor() {
-    // Use the component constructor to inject providers.
+  leerAhora$: Observable<Producto[]>;
+
+  constructor(private store: Store<AppState>) {
+    this.leerAhora$ = this.store.select('leerAhora');
   }
 
   ngOnInit(): void {
@@ -17,7 +23,11 @@ export class HomeComponent implements OnInit {
   }
 
   onDrawerButtonTap(): void {
-    const sideDrawer = <RadSideDrawer>Application.getRootView()
-    sideDrawer.showDrawer()
+    const sideDrawer = <RadSideDrawer>Application.getRootView();
+    sideDrawer.showDrawer();
+  }
+
+  quitar(id: number): void {
+    this.store.dispatch(quitarLeerAhora({ id }));
   }
 }

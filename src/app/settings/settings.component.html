@@ -1,13 +1,31 @@
-<ActionBar class="action-bar">
-  <NavigationButton visibility="hidden"></NavigationButton>
-  <GridLayout columns="50, *">
-    <Label class="action-bar-title" text="Settings" colSpan="2"></Label>
-
-    <Label class="fas" text="&#xf0c9;" (tap)="onDrawerButtonTap()"></Label>
-  </GridLayout>
+<ActionBar title="Settings">
+    <NavigationButton visibility="hidden"></NavigationButton>
+    <ActionItem icon="font://&#xf0c9;" class="fas" (tap)="onDrawerButtonTap()" ios.position="left" android.position="actionBar"></ActionItem>
 </ActionBar>
 
-<GridLayout class="page__content">
-  <Label class="page__content-icon fas" text="&#xf013;"></Label>
-  <Label class="page__content-placeholder" text="<!-- Page content goes here -->"></Label>
-</GridLayout>
+<StackLayout class="p-20" (loaded)="cargarUsuario()">
+    <Label text="Configuración de Usuario" class="h2 font-weight-bold m-b-15"></Label>
+
+    <!-- Vista normal (Punto 5: lectura persistente) -->
+    <StackLayout *ngIf="!editando" class="p-15" backgroundColor="#f5f5f5" borderRadius="8">
+        <Label text="Nombre de usuario actual:" class="text-muted"></Label>
+        <Label [text]="nombreUsuario" class="h3 font-weight-bold m-t-5 m-b-15"></Label>
+        <Button text="Editar nombre de usuario" class="-primary" (tap)="abrirEdicion()"></Button>
+    </StackLayout>
+
+    <!-- Vista de edición (Punto 6: editar y persistir) -->
+    <StackLayout *ngIf="editando" class="p-15" backgroundColor="#eef6ff" borderRadius="8">
+        <Label text="Nuevo nombre de usuario:" class="font-weight-bold m-b-10"></Label>
+        <TextField
+                hint="Escribe tu nombre de usuario"
+                [(ngModel)]="nuevoNombre"
+                class="input input-border p-10 m-b-15"
+                backgroundColor="#ffffff">
+        </TextField>
+
+        <GridLayout columns="*, *">
+            <Button col="0" text="Guardar" class="-primary m-r-5" (tap)="guardarUsuario()"></Button>
+            <Button col="1" text="Cancelar" class="-outline m-l-5" (tap)="cancelarEdicion()"></Button>
+        </GridLayout>
+    </StackLayout>
+</StackLayout>

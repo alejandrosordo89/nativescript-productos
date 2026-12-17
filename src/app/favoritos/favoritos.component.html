@@ -1,0 +1,28 @@
+<ActionBar title="Favoritos">
+    <NavigationButton visibility="hidden"></NavigationButton>
+    <ActionItem icon="font://&#xf0c9;" class="fas" (tap)="onDrawerButtonTap()" ios.position="left" android.position="actionBar"></ActionItem>
+</ActionBar>
+
+<GridLayout class="p-15" (loaded)="cargarFavoritos()">
+    <StackLayout *ngIf="favoritos.length === 0" verticalAlignment="center" horizontalAlignment="center">
+        <Label text="No tienes productos favoritos aún." class="h3 text-muted text-center"></Label>
+    </StackLayout>
+
+    <ListView *ngIf="favoritos.length > 0" [items]="favoritos" class="list-group">
+        <ng-template let-item="item">
+            <FlexboxLayout flexDirection="column" class="tarjeta-producto p-15 m-b-10">
+                <FlexboxLayout justifyContent="space-between" alignItems="center" class="m-b-5">
+                    <Label [text]="item.nombre" class="h3 font-weight-bold"></Label>
+                    <Label [text]="'$' + item.precio + ' MXN'" class="precio-texto font-weight-bold"></Label>
+                </FlexboxLayout>
+
+                <Label [text]="item.descripcion" textWrap="true" class="body m-b-10"></Label>
+
+                <FlexboxLayout justifyContent="space-between" alignItems="center">
+                    <Label [text]="'Categoría: ' + item.categoria" class="badge-categoria"></Label>
+                    <Button text="Quitar" class="btn btn-outline btn-sm" (tap)="quitarFavorito(item)"></Button>
+                </FlexboxLayout>
+            </FlexboxLayout>
+        </ng-template>
+    </ListView>
+</GridLayout>

@@ -15,6 +15,7 @@
     "@nativescript/angular": "~22.0.0",
     "@nativescript/core": "~9.1.0",
     "@nativescript/theme": "^3.1.0",
+    "@ngrx/store": "^22.0.1",
     "@nstudio/nativescript-pulltorefresh": "^3.0.1",
     "nativescript-toast": "^2.0.0",
     "nativescript-ui-sidedrawer": "~15.2.0",

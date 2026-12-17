@@ -3,11 +3,11 @@
     <ActionItem icon="font://&#xf0c9;" ios.position="left" (tap)="onDrawerButtonTap()" class="fas"></ActionItem>
 </ActionBar>
 
-<GridLayout rows="auto, *" class="p-15">
+<GridLayout rows="auto, *" class="p-15" (loaded)="alCargarPantalla()">
     <StackLayout row="0" class="m-b-10">
         <FlexboxLayout alignItems="center" justifyContent="space-between" class="m-b-5">
             <Label text="Catálogo de Productos" class="h2 font-weight-bold"></Label>
-            <Image src="res://icon" width="32" height="32"></Image>
+
         </FlexboxLayout>
 
         <Label *ngIf="mensajePlataforma" [text]="mensajePlataforma" class="footnote m-b-10"></Label>
@@ -34,8 +34,8 @@
         </Label>
     </StackLayout>
 
-    <PullToRefresh row="1" (refresh)="onPullToRefresh($event)">
-        <ListView [items]="productosFiltrados" class="list-group">
+    <PullToRefresh row="1" height="100%" (refresh)="onPullToRefresh($event)">
+        <ListView [items]="productosFiltrados" height="100%" class="list-group">
             <ng-template let-item="item">
                 <FlexboxLayout
                         flexDirection="column"
@@ -52,10 +52,22 @@
                         <Label [text]="item.descripcion" textWrap="true" class="body m-b-10"></Label>
                     </StackLayout>
 
-                    <FlexboxLayout justifyContent="space-between" alignItems="center">
-                        <Label [text]="'Categoría: ' + item.categoria" class="badge-categoria"></Label>
-                        <Button text="Cambiar categoría" (tap)="cambiarCategoria(item)" class="btn btn-outline btn-sm"></Button>
-                    </FlexboxLayout>
+                    <StackLayout>
+                        <FlexboxLayout justifyContent="space-between" alignItems="center" class="m-b-10">
+                            <Label [text]="'Categoría: ' + item.categoria" class="badge-categoria"></Label>
+                            <Label
+                                    text="&#xf004;"
+                                    class="fas t-20"
+                                    [color]="item.favorito ? '#e53935' : '#999999'"
+                                    (tap)="toggleFavorito(item)">
+                            </Label>
+                        </FlexboxLayout>
+
+                        <FlexboxLayout justifyContent="flex-end" alignItems="center">
+                            <Button text="Leer ahora" (tap)="onLeerAhora(item)" class="btn btn-primary btn-sm m-r-10"></Button>
+                            <Button text="Cambiar categoría" (tap)="cambiarCategoria(item)" class="btn btn-outline btn-sm"></Button>
+                        </FlexboxLayout>
+                    </StackLayout>
 
                 </FlexboxLayout>
             </ng-template>

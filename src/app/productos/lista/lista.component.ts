@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
 import { RouterExtensions } from '@nativescript/angular';
 import { Application, Dialogs, isAndroid, Utils, View } from '@nativescript/core';
 import { RadSideDrawer } from 'nativescript-ui-sidedrawer';
-
+import { Store } from '@ngrx/store';
+import { agregarLeerAhora, AppState } from '../../store/leer-ahora.store';
 import { Producto, ProductosService } from '../services/productos.service';
 
 declare const android: any;
@@ -21,62 +22,76 @@ export class ListaComponent implements OnInit {
 
   constructor(
     private productosService: ProductosService,
-    private routerExtensions: RouterExtensions
+    private routerExtensions: RouterExtensions,
+    private cdr: ChangeDetectorRef,
+    private zone: NgZone,
+    private store: Store<AppState>
   ) {}
 
   ngOnInit(): void {
-    this.productos = this.productosService.getProductos();
-    this.filtrarProductos();
     if (isAndroid) {
       this.mensajePlataforma = 'Ejecutando versión exclusiva para Android';
     }
+    this.cargarProductosDesdeApi();
+  }
+
+  alCargarPantalla(): void {
+    this.cargarProductosDesdeApi();
+  }
+
+  cargarProductosDesdeApi(callbackFinal?: () => void): void {
+    this.productosService.obtenerProductosApi(this.textoBusqueda).subscribe({
+      next: (datos) => {
+        this.zone.run(() => {
+          this.productos = Array.isArray(datos) ? [...datos] : [];
+          this.productosFiltrados = [...this.productos];
+          this.cdr.detectChanges();
+          if (callbackFinal) {
+            callbackFinal();
+          }
+        });
+      },
+      error: (err) => {
+        this.zone.run(() => {
+          console.error('Error al consultar API:', JSON.stringify(err));
+          this.mostrarToast('Error de conexión con la API (revisa Express/Ngrok)');
+          if (callbackFinal) {
+            callbackFinal();
+          }
+        });
+      }
+    });
   }
 
   private mostrarToast(mensaje: string): void {
     if (isAndroid) {
       const activity = Application.android.foregroundActivity || Application.android.startActivity;
-            const context = activity || Utils.android.getApplicationContext();
-            android.widget.Toast.makeText(context, mensaje, android.widget.Toast.LENGTH_LONG).show();
-          }
-        }
+      const context = activity || Utils.android.getApplicationContext();
+      android.widget.Toast.makeText(context, mensaje, android.widget.Toast.LENGTH_LONG).show();
+    }
+  }
 
   onDrawerButtonTap(): void {
     const sideDrawer = <RadSideDrawer>Application.getRootView();
     sideDrawer.showDrawer();
   }
 
-  // Punto 6 y 7: Búsqueda en tiempo real con [(ngModel)] y validación
   filtrarProductos(): void {
-    const termino = this.textoBusqueda.trim().toLowerCase();
-    if (!termino) {
-      this.productosFiltrados = [...this.productos];
-      return;
-    }
-    this.productosFiltrados = this.productos.filter(
-      p =>
-        p.nombre.toLowerCase().includes(termino) ||
-        p.categoria.toLowerCase().includes(termino)
-    );
+    this.cargarProductosDesdeApi();
   }
 
-  // Punto 2: Navegación programática con RouterExtensions.navigate
   verDetalle(producto: Producto): void {
     this.routerExtensions.navigate(['/productos/detalle', producto.id]);
   }
 
-  // Punto 3: Pull to Refresh agregando elementos desde el servicio
   onPullToRefresh(args: any): void {
     const pullRefresh = args.object;
-    setTimeout(() => {
-      const nuevo = this.productosService.agregarProductoAleatorio();
-      this.productos = this.productosService.getProductos();
-      this.filtrarProductos();
+    this.cargarProductosDesdeApi(() => {
       pullRefresh.refreshing = false;
-      this.mostrarToast(`Nuevo producto agregado: ${nuevo.nombre}`);
-    }, 800);
+      this.mostrarToast('Lista actualizada desde el servidor API');
+    });
   }
 
-  // Punto 4 y 5: Diálogo action para cambiar categoría + Toast de confirmación
   cambiarCategoria(producto: Producto): void {
     Dialogs.action({
       title: 'Cambiar categoría',
@@ -91,7 +106,6 @@ export class ListaComponent implements OnInit {
     });
   }
 
-  // Punto 8 y 9: Gesto longPress + Animación (rotación y escala) + cambio de estado/color
   onLongPress(args: any, producto: Producto): void {
     producto.favorito = !producto.favorito;
     const vista = args.view as View;
@@ -114,5 +128,16 @@ export class ListaComponent implements OnInit {
 
     const estado = producto.favorito ? 'agregado a favoritos ⭐' : 'quitado de favoritos';
     this.mostrarToast(`${producto.nombre} ${estado}`);
+  }
+
+toggleFavorito(item: Producto): void {
+    const agregado = this.productosService.toggleFavorito(item);
+    const estado = agregado ? 'agregado a favoritos' : 'quitado de favoritos';
+    this.mostrarToast(`${item.nombre} ${estado}`);
+    this.cdr.detectChanges();
+ }
+onLeerAhora(item: Producto): void {
+    this.store.dispatch(agregarLeerAhora({ producto: item }));
+    this.mostrarToast(`${item.nombre} agregado a Leer ahora`);
   }
 }

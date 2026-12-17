@@ -1,4 +1,6 @@
 import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
 
 export interface Producto {
   id: number;
@@ -13,12 +15,9 @@ export interface Producto {
   providedIn: 'root'
 })
 export class ProductosService {
-  private productos: Producto[] = [
-    { id: 1, nombre: 'Laptop Pro 15', precio: 24500, descripcion: 'Procesador de alto rendimiento, 16GB RAM y 512GB SSD.', categoria: 'Computación', favorito: false },
-    { id: 2, nombre: 'Audífonos Bluetooth', precio: 1850, descripcion: 'Cancelación activa de ruido y batería de 30 horas.', categoria: 'Audio', favorito: false },
-    { id: 3, nombre: 'Teclado Mecánico', precio: 1490, descripcion: 'Switches táctiles silenciosos con retroiluminación RGB.', categoria: 'Periféricos', favorito: false },
-    { id: 4, nombre: 'Monitor 27" 4K', precio: 6800, descripcion: 'Panel IPS con colores precisos ideal para desarrollo.', categoria: 'Monitores', favorito: false }
-  ];
+  private readonly apiUrl = 'https://cavalry-blanching-untaxed.ngrok-free.dev/productos';
+  private productos: Producto[] = [];
+  private favoritos: Producto[] = [];
 
   private catalogoExtra: Omit<Producto, 'id'>[] = [
     { nombre: 'Mouse Ergonómico Inalámbrico', precio: 950, descripcion: 'Sensor óptico de alta precisión y batería recargable.', categoria: 'Periféricos', favorito: false },
@@ -27,12 +26,55 @@ export class ProductosService {
     { nombre: 'Hub USB-C 7 en 1', precio: 890, descripcion: 'Salida HDMI 4K, lector SD y carga rápida PD.', categoria: 'Accesorios', favorito: false }
   ];
 
+  constructor(private http: HttpClient) {}
+
+  obtenerProductosApi(terminoBusqueda: string = ''): Observable<Producto[]> {
+    const headers = new HttpHeaders({
+      'ngrok-skip-browser-warning': 'true'
+    });
+
+    let params = new HttpParams();
+    if (terminoBusqueda.trim()) {
+      params = params.set('q', terminoBusqueda.trim());
+    }
+
+    return this.http.get<Producto[]>(this.apiUrl, { headers, params }).pipe(
+      tap((lista) => {
+        this.productos = lista.map((item) => ({
+          ...item,
+          favorito: this.esFavorito(item.id)
+        }));
+      })
+    );
+  }
+
   getProductos(): Producto[] {
     return this.productos;
   }
 
   getProductoPorId(id: number): Producto | undefined {
     return this.productos.find(p => p.id === id);
+  }
+
+  getFavoritos(): Producto[] {
+    return this.favoritos;
+  }
+
+  esFavorito(id: number): boolean {
+    return this.favoritos.some(f => f.id === id);
+  }
+
+  toggleFavorito(item: Producto): boolean {
+    const index = this.favoritos.findIndex(f => f.id === item.id);
+    if (index >= 0) {
+      this.favoritos.splice(index, 1);
+      item.favorito = false;
+      return false;
+    } else {
+      item.favorito = true;
+      this.favoritos.push({ ...item, favorito: true });
+      return true;
+    }
   }
 
   agregarProductoAleatorio(): Producto {
